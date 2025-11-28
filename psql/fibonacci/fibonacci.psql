@@ -1,0 +1,26 @@
+-- https://www.enterprisedb.com/blog/psqls-scripting-language-turing-complete-or-fibonacci-psql
+
+\if :{?n}
+\else
+  \prompt 'nth fib to calculate: ' n
+
+  \set a 0
+  \set b 1
+  \set c 0
+\endif
+
+SELECT :a::NUMERIC(65,0) + :b::NUMERIC(65,0) AS c \gset
+\set a :b
+\set b :c
+
+SELECT :n - 1 AS n \gset
+SELECT :n < 0 AS zero, :n = 0 AS one, :n = 1 AS two, :n > 1 AS continue \gset
+\if :zero
+  \echo nth = 0
+\elif :one
+  \echo nth = 1
+\elif :two
+  \echo nth = :b
+\elif :continue
+  \include fibonacci.psql
+\endif
